@@ -23,6 +23,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -57,6 +58,10 @@ func (f failingProvider) KeyMaterial(context.Context) (*certprovider.KeyMaterial
 func (f failingProvider) Close() {}
 
 func (s) TestFailingProvider(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		// Seal: Windows-incompatible test, skipped on the windows leg only.
+		t.Skip("the test embeds testdata file paths unescaped in a JSON config; Windows backslash paths are invalid JSON escapes")
+	}
 	s := stubserver.StartTestService(t, nil, grpc.Creds(testutils.CreateServerTLSCredentials(t, tls.RequireAndVerifyClientCert)))
 	defer s.Stop()
 

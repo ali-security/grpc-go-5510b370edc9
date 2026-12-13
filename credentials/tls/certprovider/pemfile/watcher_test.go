@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"runtime"
 	"testing"
 	"time"
 
@@ -302,6 +303,10 @@ func (s) TestProvider_UpdateSuccess(t *testing.T) {
 // symlink is updates to point to new files. Verifies that the changes are
 // picked up by the provider.
 func (s) TestProvider_UpdateSuccessWithSymlink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		// Seal: Windows-incompatible test, skipped on the windows leg only.
+		t.Skip("Windows denies renaming over an existing symlink (os.Rename: Access is denied)")
+	}
 	// Override the newDistributor to one which pushes on a channel that we
 	// can block on.
 	origDistributorFunc := newDistributor

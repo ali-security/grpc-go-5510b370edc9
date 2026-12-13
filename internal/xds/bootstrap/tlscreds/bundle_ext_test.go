@@ -24,6 +24,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -55,6 +56,10 @@ type Closable interface {
 }
 
 func (s) TestValidTlsBuilder(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		// Seal: Windows-incompatible test, skipped on the windows leg only.
+		t.Skip("the test embeds testdata file paths unescaped in a JSON config; Windows backslash paths are invalid JSON escapes")
+	}
 	caCert := testdata.Path("x509/server_ca_cert.pem")
 	clientCert := testdata.Path("x509/client1_cert.pem")
 	clientKey := testdata.Path("x509/client1_key.pem")
@@ -116,6 +121,10 @@ func (s) TestValidTlsBuilder(t *testing.T) {
 }
 
 func (s) TestInvalidTlsBuilder(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		// Seal: Windows-incompatible test, skipped on the windows leg only.
+		t.Skip("the test embeds testdata file paths unescaped in a JSON config; Windows backslash paths are invalid JSON escapes")
+	}
 	tests := []struct {
 		name, jd, wantErrPrefix string
 	}{
@@ -145,6 +154,10 @@ func (s) TestInvalidTlsBuilder(t *testing.T) {
 }
 
 func (s) TestCaReloading(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		// Seal: Windows-incompatible test, skipped on the windows leg only.
+		t.Skip("the test embeds testdata file paths unescaped in a JSON config; Windows backslash paths are invalid JSON escapes")
+	}
 	serverCa, err := os.ReadFile(testdata.Path("x509/server_ca_cert.pem"))
 	if err != nil {
 		t.Fatalf("Failed to read test CA cert: %s", err)
@@ -225,6 +238,10 @@ func (s) TestCaReloading(t *testing.T) {
 }
 
 func (s) TestMTLS(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		// Seal: Windows-incompatible test, skipped on the windows leg only.
+		t.Skip("the test embeds testdata file paths unescaped in a JSON config; Windows backslash paths are invalid JSON escapes")
+	}
 	s := stubserver.StartTestService(t, nil, grpc.Creds(testutils.CreateServerTLSCredentials(t, tls.RequireAndVerifyClientCert)))
 	defer s.Stop()
 
